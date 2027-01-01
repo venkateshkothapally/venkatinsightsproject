@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vehicle Trip & Odometer Log Generator | venkatinsights.in</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --navy: #0c2c52;
+      --navy-dark: #071d38;
+      --blue: #1659a3;
+      --green: #1e7e34;
+      --wa-dark: #128c7e;
+      --red-bg: #fde2e2;
+      --red-text: #b71c1c;
+      --yellow-bg: #fff3b0;
+      --yellow-text: #7a4b00;
+      --green-bg: #e3f5e6;
+      --green-text: #145a23;
+      --border: #9fb3c8;
+      --bg: #eef2f6;
+      --card: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: #102a43;
+      padding-bottom: 40px;
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      background: var(--navy-dark);
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .topbar-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #ffd54f;
+      text-align: center;
+      flex: 1;
+    }
+
+    .container {
+      max-width: 1460px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    /* Form Panel */
+    .panel {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 12px rgba(12, 44, 82, 0.08);
+      margin-bottom: 20px;
+      border: 1px solid #d9e2ec;
+    }
+
+    .panel h2 {
+      font-size: 16px;
+      color: var(--navy);
+      margin-bottom: 14px;
+      border-bottom: 2px solid #e6edf5;
+      padding-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .save-badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: #145a23;
+      background: #e3f5e6;
+      padding: 3px 8px;
+      border-radius: 12px;
+      border: 1px solid #a3d9a5;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #334e68;
+    }
+
+    .field input {
+      padding: 8px 10px;
+      border: 1px solid #bcccdc;
+      border-radius: 6px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .field input:focus {
+      border-color: var(--blue);
+    }
+
+    .field small {
+      font-size: 11px;
+      color: #627d98;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+      align-items: center;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    .btn:hover { opacity: 0.92; }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-whatsapp { background: var(--wa-dark); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-dark { background: #334e68; color: #fff; }
+
+    .status-msg {
+      margin-left: auto;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      display: none;
+    }
+
+    .status-ok {
+      display: inline-block;
+      background: var(--green-bg);
+      color: var(--green-text);
+      border: 1px solid #a3d9a5;
+    }
+
+    .status-err {
+      display: inline-block;
+      background: var(--red-bg);
+      color: var(--red-text);
+      border: 1px solid #f5b7b1;
+    }
+
+    /* Exportable A4 Landscape Sheet */
+    .sheet-wrapper {
+      overflow-x: auto;
+      padding-bottom: 10px;
+    }
+
+    #logSheet {
+      background: #ffffff;
+      width: 1400px;
+      margin: 0 auto;
+      padding: 14px;
+      border: 2px solid var(--navy);
+      border-radius: 8px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+    }
+
+    .sheet-banner {
+      background: linear-gradient(90deg, #092444, #103968, #092444);
+      color: #fff;
+      text-align: center;
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      margin-bottom: 12px;
+    }
+
+    .sheet-banner span {
+      color: #ffd54f;
+    }
+
+    .tables-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    table.log-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    table.log-table th,
+    table.log-table td {
+      border: 1px solid var(--border);
+      padding: 4.5px 3px;
+      white-space: nowrap;
+    }
+
+    table.log-table thead tr.top-head th {
+      background: var(--navy);
+      color: #fff;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    table.log-table thead tr.top-head th.th-trip1 { background: #1659a3; }
+    table.log-table thead tr.top-head th.th-trip2 { background: #1e7e34; }
+
+    table.log-table thead tr.sub-head th.th-trip1-sub {
+      background: #d9eaf7;
+      color: #0c2c52;
+      font-weight: 700;
+      font-size: 10px;
+    }
+
+    table.log-table thead tr.sub-head th.th-trip2-sub {
+      background: #d8f0dd;
+      color: #145a23;
+      font-weight: 700;
+      font-size: 10px;
+    }
+
+    td.col-bold { font-weight: 700; }
+    td.col-hrs {
+      background: #fff9c4;
+      font-weight: 700;
+      color: #333;
+    }
+
+    /* Row Color Highlights */
+    tr.row-sunday td {
+      background: var(--yellow-bg) !important;
+      color: var(--yellow-text);
+      font-weight: 600;
+    }
+
+    tr.row-maintenance td {
+      background: var(--red-bg) !important;
+      color: var(--red-text);
+      font-weight: 700;
+    }
+
+    tr.row-long td.col-remark,
+    tr.row-long td.col-total {
+      background: var(--green-bg) !important;
+      color: var(--green-text);
+      font-weight: 700;
+    }
+
+    /* Summary Cards */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: 1.2fr repeat(7, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+      align-items: stretch;
+    }
+
+    .sum-box {
+      border-radius: 7px;
+      padding: 8px 6px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border: 1.5px solid #cbd5e1;
+    }
+
+    .sum-box .lbl { font-size: 11px; font-weight: 700; margin-bottom: 2px; }
+    .sum-box .val { font-size: 18px; font-weight: 800; }
+    .sum-box .sub { font-size: 10px; font-weight: 600; opacity: 0.9; }
+
+    .sum-title { background: var(--navy); color: #fff; border-color: var(--navy); font-size: 14px; font-weight: 800; }
+    .sum-odo { background: #e8f0fe; border-color: #6b9ce8; color: #0c2c52; }
+    .sum-dist { background: #e3f5e6; border-color: #4caf50; color: #145a23; }
+    .sum-t1 { background: #dcebfb; border-color: #1659a3; color: #0c2c52; }
+    .sum-t2 { background: #e1f5e6; border-color: #1e7e34; color: #145a23; }
+    .sum-sun { background: #fff3b0; border-color: #d4a017; color: #7a4b00; }
+    .sum-mnt { background: #fde2e2; border-color: #d9534f; color: #9c1c1c; }
+    .sum-hrs { background: #ede7f6; border-color: #7e57c2; color: #4a148c; }
+
+    .verify-bar {
+      margin-top: 10px;
+      background: #e6f4ea;
+      border: 1.5px solid #5cb85c;
+      color: #145a23;
+      border-radius: 6px;
+      padding: 7px 14px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .note-bar {
+      margin-top: 7px;
+      background: #e8f0fe;
+      border: 1.5px solid #7ea6e0;
+      color: #0c2c52;
+      border-radius: 6px;
+      padding: 6px 14px;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .credit-bar {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed #bcccdc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #334e68;
+    }
+
+    .credit-bar a {
+      color: #1659a3;
+      text-decoration: none;
+    }
+
+    .page-footer {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 12.5px;
+      color: #486581;
+      font-weight: 600;
+    }
+
+    .page-footer a {
+      color: var(--navy);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    @page {
+      size: A4 landscape;
+      margin: 5mm;
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .topbar, .panel, .page-footer { display: none !important; }
+      .container { margin: 0; padding: 0; max-width: 100%; }
+      #logSheet {
+        width: 100% !important;
+        box-shadow: none;
+        border: 1.5px solid var(--navy);
+        padding: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar with Back & Home Buttons -->
+  <header class="topbar">
+    <div class="nav-actions">
+      <button class="nav-btn" onclick="goBack()">&#8592; Back</button>
+      <a class="nav-btn" href="index.html">&#8962; Home</a>
+    </div>
+    <div class="topbar-title">VEHICLE TRIP &amp; ODOMETER LOG GENERATOR</div>
+    <div style="width: 140px; text-align: right; font-size: 11px; color: #cbd5e1;">venkatinsights.in</div>
+  </header>
+
+  <main class="container">
+    <!-- Input Form -->
+    <section class="panel">
+      <h2>
+        <span>Trip Log Settings</span>
+        <span class="save-badge" id="saveBadge">Auto-saved locally</span>
+      </h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="monthYear">Month &amp; Year</label>
+          <input type="month" id="monthYear" value="2026-12" />
+        </div>
+        <div class="field">
+          <label for="odoStart">Starting Odometer (KM)</label>
+          <input type="number" id="odoStart" value="0" min="0" />
+        </div>
+        <div class="field">
+          <label for="odoEnd">Ending Odometer (KM)</label>
+          <input type="number" id="odoEnd" value="46760" min="0" />
+          <small id="totalKmPreview">Total Distance: 1,589 KM</small>
+        </div>
+        <div class="field">
+          <label for="regMin">Regular Day Min KM</label>
+          <input type="number" id="regMin" value="35" min="1" />
+        </div>
+        <div class="field">
+          <label for="regMax">Regular Day Max KM</label>
+          <input type="number" id="regMax" value="70" min="1" />
+        </div>
+        <div class="field">
+          <label for="longCount">Long Distance Days</label>
+          <input type="number" id="longCount" value="4" min="0" max="15" />
+        </div>
+        <div class="field">
+          <label for="longMin">Long Distance Min KM</label>
+          <input type="number" id="longMin" value="100" min="1" />
+        </div>
+        <div class="field">
+          <label for="longMax">Long Distance Max KM</label>
+          <input type="number" id="longMax" value="150" min="1" />
+        </div>
+        <div class="field">
+          <label for="sunMin">Sunday Min KM</label>
+          <input type="number" id="sunMin" value="0" min="0" />
+        </div>
+        <div class="field">
+          <label for="sunMax">Sunday Max KM</label>
+          <input type="number" id="sunMax" value="10" min="0" />
+        </div>
+        <div class="field">
+          <label for="extraHours">Total Extra Hours</label>
+          <input type="number" id="extraHours" value="20" min="0" />
+          <small>Excl. Sundays &amp; Maintenance</small>
+        </div>
+        <div class="field">
+          <label for="maintDate">Maintenance Date</label>
+          <input type="date" id="maintDate" value="2026-12-24" />
+        </div>
+        <div class="field">
+          <label for="maintKm">Maintenance KM</label>
+          <input type="number" id="maintKm" value="65" min="0" />
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="generateLog()">&#9881; Generate Log</button>
+        <button class="btn btn-success" onclick="downloadPNG()">&#128444; Download PNG</button>
+        <button class="btn btn-whatsapp" onclick="shareWhatsApp()">&#128172; Send on WhatsApp</button>
+        <button class="btn btn-blue" onclick="downloadCSV()">&#128196; Export CSV</button>
+        <button class="btn btn-dark" onclick="window.print()">&#128424; Print / A4 PDF</button>
+        <span id="statusMsg" class="status-msg"></span>
+      </div>
+    </section>
+
+    <!-- Generated A4 Landscape Log Sheet -->
+    <div class="sheet-wrapper">
+      <div id="logSheet">
+        <div class="sheet-banner" id="sheetBanner">
+          <span>DECEMBER 2026</span> – COMPLETE KM, TRIP-WISE BREAKDOWN, EXTRA HOURS &amp; ODOMETER LOG
+        </div>
+
+        <div class="tables-split">
+          <table class="log-table">
+            <thead>
+              <tr class="top-head">
+                <th rowspan="2">Date</th>
+                <th rowspan="2">Day</th>
+                <th rowspan="2">Total<br />KM</th>
+                <th colspan="2" class="th-trip1">Trip 1</th>
+                <th colspan="2" class="th-trip2">Trip 2</th>
+                <th rowspan="2">Extra<br />Hrs</th>
+                <th rowspan="2">Daily<br />Odometer</th>
+                <th rowspan="2">Remarks</th>
+              </tr>
+              <tr class="sub-head">
+                <th class="th-trip1-sub">KM</th>
+                <th class="th-trip1-sub">Odometer</th>
+                <th class="th-trip2-sub">KM</th>
+                <th class="th-trip2-sub">Odometer</th>
+              </tr>
+            </thead>
+            <tbody id="leftBody"></tbody>
+          </table>
+
+          <table class="log-table">
+            <thead>
+              <tr class="top-head">
+                <th rowspan="2">Date</th>
+                <th rowspan="2">Day</th>
+                <th rowspan="2">Total<br />KM</th>
+                <th colspan="2" class="th-trip1">Trip 1</th>
+                <th colspan="2" class="th-trip2">Trip 2</th>
+                <th rowspan="2">Extra<br />Hrs</th>
+                <th rowspan="2">Daily<br />Odometer</th>
+                <th rowspan="2">Remarks</th>
+              </tr>
+              <tr class="sub-head">
+                <th class="th-trip1-sub">KM</th>
+                <th class="th-trip1-sub">Odometer</th>
+                <th class="th-trip2-sub">KM</th>
+                <th class="th-trip2-sub">Odometer</th>
+              </tr>
+            </thead>
+            <tbody id="rightBody"></tbody>
+          </table>
+        </div>
+
+        <div class="summary-strip" id="summaryStrip"></div>
+        <div class="verify-bar" id="verifyBar"></div>
+        <div class="note-bar" id="noteBar"></div>
+
+        <!-- Credits included inside the exported image -->
+        <div class="credit-bar">
+          <span>Designed &amp; Made by <strong>Venkatesh Kothapally</strong></span>
+          <span>Generated via <a href="https://venkatinsights.in" target="_blank">venkatinsights.in</a></span>
+        </div>
+      </div>
+    </div>
+
+    <footer class="page-footer">
+      Designed &amp; Made by Venkatesh Kothapally &bull; <a href="https://venkatinsights.in" target="_blank">venkatinsights.in</a>
+    </footer>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "venkat_trip_log_settings_v4";
+    const INPUT_IDS = [
+      "monthYear", "odoStart", "odoEnd", "regMin", "regMax",
+      "longCount", "longMin", "longMax", "sunMin", "sunMax",
+      "extraHours", "maintDate", "maintKm"
+    ];
+
+    let currentRows = [];
+    let lastMeta = null;
+
+    const MONTH_NAMES = [
+      "JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE",
+      "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"
+    ];
+    const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+    function goBack() {
+      if (window.history.length > 1) window.history.back();
+      else window.location.href = "index.html";
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function setStatus(msg, isError = false) {
+      const el = document.getElementById("statusMsg");
+      el.textContent = msg;
+      el.className = "status-msg " + (isError ? "status-err" : "status-ok");
+    }
+
+    function updateTotalKmPreview() {
+      const start = parseInt(document.getElementById("odoStart").value, 10) || 0;
+      const end = parseInt(document.getElementById("odoEnd").value, 10) || 0;
+      const diff = end - start;
+      document.getElementById("totalKmPreview").textContent =
+        `Total Distance: ${diff.toLocaleString()} KM`;
+    }
+
+    function saveSettings() {
+      const data = {};
+      INPUT_IDS.forEach((id) => {
+        data[id] = document.getElementById(id).value;
+      });
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        document.getElementById("saveBadge").textContent = "Saved locally ✓";
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+      updateTotalKmPreview();
+    }
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        INPUT_IDS.forEach((id) => {
+          if (data[id] !== undefined && data[id] !== null) {
+            document.getElementById(id).value = data[id];
+          }
+        });
+      } catch (e) {
+        // Ignore parse errors
+      }
+      updateTotalKmPreview();
+    }
+
+    INPUT_IDS.forEach((id) => {
+      document.getElementById(id).addEventListener("input", saveSettings);
+      document.getElementById(id).addEventListener("change", saveSettings);
+    });
+
+    function pickNonConsecutive(pool, count) {
+      const chosen = [];
+      const shuffled = [...pool].sort(() => Math.random() - 0.5);
+      for (const day of shuffled) {
+        if (chosen.length >= count) break;
+        if (!chosen.some((d) => Math.abs(d - day) <= 1)) chosen.push(day);
+      }
+      return chosen.sort((a, b) => a - b);
+    }
+
+    function buildVariedPool(min, max, count) {
+      const values = [];
+      const fullRange = [];
+      for (let v = min; v <= max; v++) fullRange.push(v);
+
+      while (values.length < count) {
+        const batch = [...fullRange].sort(() => Math.random() - 0.5);
+        for (const v of batch) {
+          if (values.length >= count) break;
+          values.push(v);
+        }
+      }
+      return values;
+    }
+
+    function generateLog() {
+      saveSettings();
+
+      const monthVal = document.getElementById("monthYear").value || "2026-12";
+      const [year, month] = monthVal.split("-").map(Number);
+      const daysInMonth = new Date(year, month, 0).getDate();
+
+      const odoStart = parseInt(document.getElementById("odoStart").value, 10);
+      const odoEnd = parseInt(document.getElementById("odoEnd").value, 10);
+      const targetTotal = odoEnd - odoStart;
+
+      let regMin = parseInt(document.getElementById("regMin").value, 10);
+      let regMax = parseInt(document.getElementById("regMax").value, 10);
+      if (regMin > regMax) [regMin, regMax] = [regMax, regMin];
+
+      const longCount = Math.max(0, parseInt(document.getElementById("longCount").value, 10) || 0);
+      let longMin = parseInt(document.getElementById("longMin").value, 10);
+      let longMax = parseInt(document.getElementById("longMax").value, 10);
+      if (longMin > longMax) [longMin, longMax] = [longMax, longMin];
+
+      let sunMin = parseInt(document.getElementById("sunMin").value, 10);
+      let sunMax = parseInt(document.getElementById("sunMax").value, 10);
+      if (sunMin > sunMax) [sunMin, sunMax] = [sunMax, sunMin];
+
+      const totalExtraHours = Math.max(0, parseInt(document.getElementById("extraHours").value, 10) || 0);
+      const maintDateStr = document.getElementById("maintDate").value;
+      const maintKm = Math.max(0, parseInt(document.getElementById("maintKm").value, 10) || 0);
+
+      if (isNaN(odoStart) || isNaN(odoEnd) || targetTotal <= 0) {
+        setStatus("Ending Odometer must be greater than Starting Odometer.", true);
+        return;
+      }
+
+      const days = [];
+      const eligibleLong = [];
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dt = new Date(year, month - 1, d);
+        const dow = dt.getDay();
+        const iso = `${year}-${String(month).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const displayDate = `${String(d).padStart(2, "0")}/${String(month).padStart(2, "0")}/${year}`;
+        const isSunday = dow === 0;
+        const isMaint = iso === maintDateStr;
+        if (!isSunday && !isMaint) eligibleLong.push(d);
+
+        days.push({
+          dayNum: d,
+          date: displayDate,
+          dayName: DAY_NAMES[dow],
+          isSunday,
+          isMaint,
+          isLong: false,
+          km: 0,
+          t1: 0,
+          t2: 0,
+          extraHrs: 0,
+          remark: isSunday ? "Sunday" : isMaint ? "MAINTENANCE" : "Regular"
+        });
+      }
+
+      const longDays = pickNonConsecutive(eligibleLong, Math.min(longCount, eligibleLong.length));
+      days.forEach((d) => {
+        if (longDays.includes(d.dayNum)) {
+          d.isLong = true;
+          d.remark = "Long Distance";
+        }
+      });
+
+      const regDays = days.filter((d) => !d.isSunday && !d.isMaint && !d.isLong);
+      const sunDaysList = days.filter((d) => d.isSunday && !d.isMaint);
+      const longDaysList = days.filter((d) => d.isLong);
+
+      const regPool = buildVariedPool(regMin, regMax, regDays.length);
+      const longPool = buildVariedPool(longMin, longMax, longDaysList.length);
+      const sunPool = buildVariedPool(sunMin, sunMax, sunDaysList.length);
+
+      let ri = 0, li = 0, si = 0;
+      days.forEach((d) => {
+        if (d.isMaint) d.km = maintKm;
+        else if (d.isSunday) d.km = sunPool[si++];
+        else if (d.isLong) d.km = longPool[li++];
+        else d.km = regPool[ri++];
+      });
+
+      let diff = targetTotal - days.reduce((s, d) => s + d.km, 0);
+      let guard = 0;
+      while (diff !== 0 && guard < 20000) {
+        guard++;
+        const step = diff > 0 ? 1 : -1;
+
+        let candidates = days.filter((d) => {
+          if (d.isMaint || d.isSunday || d.isLong) return false;
+          return step > 0 ? d.km < regMax : d.km > regMin;
+        });
+
+        if (!candidates.length) {
+          candidates = days.filter((d) => {
+            if (d.isMaint || d.isSunday) return false;
+            return step > 0 ? d.km < longMax : d.km > regMin;
+          });
+        }
+        if (!candidates.length) {
+          candidates = days.filter((d) => !d.isMaint && (step > 0 || d.km > 5));
+        }
+        if (!candidates.length) break;
+
+        const freq = {};
+        days.forEach((x) => { freq[x.km] = (freq[x.km] || 0) + 1; });
+        candidates.sort((a, b) => (freq[a.km + step] || 0) - (freq[b.km + step] || 0));
+
+        const pick = candidates[0];
+        pick.km += step;
+        diff -= step;
+      }
+
+      if (diff !== 0) {
+        setStatus("Could not match exact odometer difference with current ranges.", true);
+        return;
+      }
+
+      const eligibleHrs = days.filter((d) => !d.isSunday && !d.isMaint && d.km > 30);
+      let remHrs = totalExtraHours;
+      let hGuard = 0;
+      while (remHrs > 0 && eligibleHrs.length > 0 && hGuard < 5000) {
+        hGuard++;
+        const avail = eligibleHrs.filter((d) => d.extraHrs < 3);
+        if (!avail.length) break;
+        const pick = avail[randInt(0, avail.length - 1)];
+        pick.extraHrs += 1;
+        remHrs -= 1;
+      }
+
+      let runningOdo = odoStart;
+      let t1Sum = 0, t2Sum = 0, sunSum = 0, sunCount = 0, mntSum = 0, hrsSum = 0;
+
+      currentRows = days.map((d) => {
+        const startOdo = runningOdo;
+        const endOdo = runningOdo + d.km;
+        runningOdo = endOdo;
+        hrsSum += d.extraHrs;
+
+        if (d.isSunday) {
+          sunSum += d.km;
+          sunCount++;
+          return { ...d, startOdo, endOdo, t1Str: "–", t1Odo: "–", t2Str: "–", t2Odo: "–" };
+        }
+        if (d.isMaint) {
+          mntSum += d.km;
+          return { ...d, startOdo, endOdo, t1Str: "–", t1Odo: "–", t2Str: "–", t2Odo: "–" };
+        }
+
+        const pct = randInt(30, 70) / 100;
+        const t1 = Math.max(1, Math.min(d.km - 1, Math.round(d.km * pct)));
+        const t2 = d.km - t1;
+        const midOdo = startOdo + t1;
+        t1Sum += t1;
+        t2Sum += t2;
+
+        return {
+          ...d,
+          startOdo,
+          endOdo,
+          t1,
+          t2,
+          t1Str: String(t1),
+          t1Odo: `${startOdo}–${midOdo}`,
+          t2Str: String(t2),
+          t2Odo: `${midOdo}–${endOdo}`
+        };
+      });
+
+      lastMeta = {
+        monthName: MONTH_NAMES[month - 1],
+        year,
+        odoStart,
+        odoEnd,
+        targetTotal,
+        t1Sum,
+        t2Sum,
+        sunSum,
+        sunCount,
+        mntSum,
+        hrsSum,
+        maintDateStr,
+        regMin,
+        regMax,
+        longMin,
+        longMax,
+        sunMin,
+        sunMax,
+        longActual: longDays.length
+      };
+
+      renderSheet(lastMeta);
+      setStatus(`Verified: ${odoStart.toLocaleString()} → ${runningOdo.toLocaleString()} (${targetTotal.toLocaleString()} KM)`);
+    }
+
+    function renderRows(tbody, rows) {
+      tbody.innerHTML = rows
+        .map((r) => {
+          const cls = r.isSunday
+            ? "row-sunday"
+            : r.isMaint
+            ? "row-maintenance"
+            : r.isLong
+            ? "row-long"
+            : "";
+          return `
+            <tr class="${cls}">
+              <td>${r.date}</td>
+              <td>${r.dayName}</td>
+              <td class="col-bold col-total">${r.km}</td>
+              <td>${r.t1Str}</td>
+              <td>${r.t1Odo}</td>
+              <td>${r.t2Str}</td>
+              <td>${r.t2Odo}</td>
+              <td class="col-hrs">${r.extraHrs}</td>
+              <td>${r.startOdo}–${r.endOdo}</td>
+              <td class="col-remark">${r.remark}</td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function renderSheet(m) {
+      document.getElementById("sheetBanner").innerHTML =
+        `<span>${m.monthName} ${m.year}</span> – COMPLETE KM, TRIP-WISE BREAKDOWN, EXTRA HOURS &amp; ODOMETER LOG`;
+
+      const splitIdx = Math.ceil(currentRows.length / 2);
+      renderRows(document.getElementById("leftBody"), currentRows.slice(0, splitIdx));
+      renderRows(document.getElementById("rightBody"), currentRows.slice(splitIdx));
+
+      const t1Pct = ((m.t1Sum / m.targetTotal) * 100).toFixed(1);
+      const t2Pct = ((m.t2Sum / m.targetTotal) * 100).toFixed(1);
+      const mDateLabel = m.maintDateStr ? m.maintDateStr.split("-").reverse().slice(0, 2).join("/") : "N/A";
+
+      document.getElementById("summaryStrip").innerHTML = `
+        <div class="sum-box sum-title">SUMMARY<br><span style="font-size:11px;font-weight:600;">(${m.monthName} ${m.year})</span></div>
+        <div class="sum-box sum-odo"><div class="lbl">Starting Odometer</div><div class="val">${m.odoStart.toLocaleString()}</div></div>
+        <div class="sum-box sum-odo"><div class="lbl">Ending Odometer</div><div class="val">${m.odoEnd.toLocaleString()}</div></div>
+        <div class="sum-box sum-dist"><div class="lbl">Total Distance</div><div class="val">${m.targetTotal.toLocaleString()} KM</div></div>
+        <div class="sum-box sum-t1"><div class="lbl">Trip 1 Total</div><div class="val">${m.t1Sum} KM</div><div class="sub">(${t1Pct}%)</div></div>
+        <div class="sum-box sum-t2"><div class="lbl">Trip 2 Total</div><div class="val">${m.t2Sum} KM</div><div class="sub">(${t2Pct}%)</div></div>
+        <div class="sum-box sum-sun"><div class="lbl">Sundays</div><div class="val">${m.sunSum} KM</div><div class="sub">(${m.sunCount} Days)</div></div>
+        <div class="sum-box sum-mnt"><div class="lbl">Maintenance</div><div class="val">${m.mntSum} KM</div><div class="sub">(${mDateLabel})</div></div>
+        <div class="sum-box sum-hrs"><div class="lbl">Extra Hours</div><div class="val">${m.hrsSum} HRS</div></div>
+      `;
+
+      const sumCheck = m.t1Sum + m.t2Sum + m.sunSum + m.mntSum;
+      document.getElementById("verifyBar").innerHTML =
+        `&#9989; Verification: ${m.t1Sum} + ${m.t2Sum} + ${m.sunSum} + ${m.mntSum} = ${sumCheck.toLocaleString()} KM &nbsp;|&nbsp; ${m.odoEnd.toLocaleString()} − ${m.odoStart.toLocaleString()} = ${m.targetTotal.toLocaleString()} KM`;
+
+      document.getElementById("noteBar").textContent =
+        `Note: Regular days are ${m.regMin}–${m.regMax} KM, with ${m.longActual} non-consecutive long-distance days at ${m.longMin}–${m.longMax} KM (green). Sundays are ${m.sunMin}–${m.sunMax} KM (yellow). Trip 1 & Trip 2 auto-adjusted (30–70%). Maintenance (${m.mntSum} KM) highlighted in red.`;
+    }
+
+    async function renderCanvas() {
+      const sheet = document.getElementById("logSheet");
+      return await html2canvas(sheet, { scale: 2.5, backgroundColor: "#ffffff" });
+    }
+
+    async function downloadPNG() {
+      setStatus("Rendering high-resolution PNG...");
+      const canvas = await renderCanvas();
+      const link = document.createElement("a");
+      const monthVal = document.getElementById("monthYear").value || "trip-log";
+      link.download = `vehicle_trip_log_${monthVal}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      setStatus("PNG image downloaded.");
+    }
+
+    async function shareWhatsApp() {
+      if (!lastMeta) generateLog();
+      setStatus("Preparing image for WhatsApp...");
+      const canvas = await renderCanvas();
+      const monthVal = document.getElementById("monthYear").value || "trip-log";
+      const fileName = `vehicle_trip_log_${monthVal}.png`;
+      const summaryText =
+        `*${lastMeta.monthName} ${lastMeta.year} Vehicle Trip Log*\n` +
+        `Odometer: ${lastMeta.odoStart.toLocaleString()} → ${lastMeta.odoEnd.toLocaleString()}\n` +
+        `Total Distance: ${lastMeta.targetTotal.toLocaleString()} KM\n` +
+        `Extra Hours: ${lastMeta.hrsSum} HRS\n\n` +
+        `Designed & Made by Venkatesh Kothapally | venkatinsights.in`;
+
+      canvas.toBlob(async (blob) => {
+        const file = new File([blob], fileName, { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              files: [file],
+              title: `${lastMeta.monthName} ${lastMeta.year} Trip Log`,
+              text: summaryText
+            });
+            setStatus("Shared successfully!");
+            return;
+          } catch (err) {
+            // Fallback below
+          }
+        }
+        const link = document.createElement("a");
+        link.download = fileName;
+        link.href = URL.createObjectURL(blob);
+        link.click();
+        window.open(`https://wa.me/?text=${encodeURIComponent(summaryText)}`, "_blank");
+        setStatus("PNG downloaded! Attach the image in WhatsApp.");
+      }, "image/png");
+    }
+
+    function downloadCSV() {
+      const headers = [
+        "Date", "Day", "Total KM", "Trip 1 KM", "Trip 1 Odometer",
+        "Trip 2 KM", "Trip 2 Odometer", "Extra Hours", "Daily Odometer", "Remarks"
+      ];
+      const lines = [
+        headers.join(","),
+        ...currentRows.map((r) => [
+          r.date, r.dayName, r.km, r.t1Str, r.t1Odo, r.t2Str, r.t2Odo,
+          r.extraHrs, `${r.startOdo}-${r.endOdo}`, r.remark
+        ].join(","))
+      ];
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      const monthVal = document.getElementById("monthYear").value || "trip-log";
+      link.href = URL.createObjectURL(blob);
+      link.download = `vehicle_trip_log_${monthVal}.csv`;
+      link.click();
+      setStatus("CSV file exported.");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadSettings();
+      generateLog();
+    });
+  </script>
+</body>
+</html>
